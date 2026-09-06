@@ -44,6 +44,30 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"<HOME>\\.claude\\scripts\\codex-hooks\\prompt-detector.ps1\" -Kind grilling",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File \"<HOME>\\.claude\\scripts\\codex-hooks\\prompt-detector.ps1\" -Kind grilling",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"<HOME>\\.claude\\scripts\\codex-hooks\\prompt-detector.ps1\" -Kind routing",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File \"<HOME>\\.claude\\scripts\\codex-hooks\\prompt-detector.ps1\" -Kind routing",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"<HOME>\\.claude\\scripts\\codex-hooks\\prompt-detector.ps1\" -Kind understanding",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File \"<HOME>\\.claude\\scripts\\codex-hooks\\prompt-detector.ps1\" -Kind understanding",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

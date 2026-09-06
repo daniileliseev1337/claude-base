@@ -299,6 +299,18 @@ def render_hooks_json(home: Path) -> dict:
     pm = home / ".claude" / "scripts" / "project-memory-hooks"
     memory_start = _pwsh(pm / "session_start.ps1")
     memory_end = _pwsh(pm / "session_end.ps1")
+    # UserPromptSubmit возвращён решением владельца 2026-09-05: порт трёх
+    # Claude-детекторов (grilling / routing / understanding-map). Голый stdout
+    # хука Codex добавляет как developer-контекст; matcher для события не
+    # используется. Детектор читает триггеры и напоминания из копий скиллов
+    # в ~/.agents/skills (тексты уже адаптированы под Codex), роутинг — свой текст.
+    detector = home / ".claude" / "scripts" / "codex-hooks" / "prompt-detector.ps1"
+    prompt_hooks = [{
+        "type": "command",
+        "command": f'{_pwsh(detector)} -Kind {kind}',
+        "commandWindows": f'{_pwsh(detector)} -Kind {kind}',
+        "timeout": 10,
+    } for kind in ("grilling", "routing", "understanding")]
     return {
         "description": "One-way Codex base release notification.",
         "hooks": {
@@ -332,6 +344,9 @@ def render_hooks_json(home: Path) -> dict:
                     "commandWindows": journal_cmd,
                     "timeout": 15,
                 }],
+            }],
+            "UserPromptSubmit": [{
+                "hooks": prompt_hooks,
             }],
         },
     }

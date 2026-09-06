@@ -90,7 +90,20 @@ def test_render_hooks_json_structure(tmp_path):
     assert hooks["description"] == "One-way Codex base release notification."
     # Память проекта возвращена решением владельца 2026-09-01; auto-pull/push
     # и context governor по-прежнему не возвращаются.
-    assert set(hooks["hooks"].keys()) == {"SessionStart", "Stop", "PostToolUse"}
+    # UserPromptSubmit возвращён решением владельца 2026-09-05: у Claude три
+    # детектора (grilling/routing/understanding-map) на ввод пользователя, у
+    # Codex их не было — отсюда «не задаёт вопросов, не погружается».
+    assert set(hooks["hooks"].keys()) == {"SessionStart", "Stop", "PostToolUse", "UserPromptSubmit"}
+
+    (prompt_group,) = hooks["hooks"]["UserPromptSubmit"]
+    assert "matcher" not in prompt_group                    # matcher для этого события не используется
+    detectors = prompt_group["hooks"]
+    assert [h["command"].rsplit(" -Kind ", 1)[1] for h in detectors] == ["grilling", "routing", "understanding"]
+    for h in detectors:
+        assert h["type"] == "command" and h["timeout"] == 10
+        assert h["command"] == h["commandWindows"]
+        assert 'codex-hooks\\prompt-detector.ps1" -Kind ' in h["command"]
+        assert str(tmp_path) in h["command"]                # путь скрипта — от home
 
     start = hooks["hooks"]["SessionStart"][0]
     assert start["matcher"] == "^startup$"
